@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Inserción en Árbol Binario </title>
+  <style>
+    :root{
+      --bg:#f0f2f5; --card:#fff; --primary:#4a6cf7; --accent:#555;
+    }
+    body {
+      font-family: Arial, sans-serif;
+      background: var(--bg);
+      margin: 0;
+      padding: 20px;
+    }
+    .container {
+      max-width: 950px;
+      margin: auto;
+      background: var(--card);
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+    }
+    h1 { text-align: center; }
+
+    .controls{ display:flex; gap:8px; justify-content:center; align-items:center; flex-wrap:wrap; }
+    input[type="number"]{ padding:10px; border-radius:8px; border:1px solid #bbb; width:180px }
+    button{ padding:10px 14px; border:none; background:var(--primary); color:#fff; border-radius:8px; cursor:pointer; font-weight:bold }
+    button:hover{ filter:brightness(.93) }
+
+    /* Tree */
+    #treeDisplay{ margin-top:20px; padding:20px; background:#eef3ff; border-radius:10px; min-height:120px; text-align:center; overflow-x:auto }
+    #treeContainer{ display:flex; flex-direction:column; align-items:center }
+
+    .node-wrap{ display:inline-block; text-align:center; position:relative; padding:6px; }
+
+    .node{
+      display:inline-block; padding:10px 14px; background:var(--primary);
+      color:#fff; border-radius:10px; font-weight:700; position:relative;
+      animation:pop .35s ease;
+    }
+    @keyframes pop{ from{transform:scale(.4);opacity:0} to{transform:none;opacity:1} }
+
+    /* Children */
+    .children{ display:flex; justify-content:center; gap:40px; margin-top:20px; }
+    .child{ position:relative; display:flex; justify-content:center; }
+
+    /* FIXED: connectors perfectly aligned */
+    .connector{
+      width:2px; height:25px; background:var(--accent);
+      position:absolute; top:45px; left:50%; transform:translateX(-50%);
+    }
+
+    .connector-branch{
+      width:40px; height:2px; background:var(--accent);
+      position:absolute; top:65px;
+    }
+    .connector-branch.left{ right:50%; }
+    .connector-branch.right{ left:50%; }
+
+    /* inorder box */
+    #inorderList{ margin-top:12px; padding:10px; background:#fff; border-radius:8px; border:1px solid #e0e6ff; min-height:34px }
+
+    @media(max-width:600px){ .children{ gap:16px } .node{ padding:8px 10px } }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Inserción de Datos en Árbol Binario</h1>
+
+    <div class="controls">
+      <input type="number" id="valor" placeholder="Escribe un número" />
+      <button id="btnInsert">Insertar</button>
+      <button id="btnClear">Limpiar</button>
+    </div>
+
+    <h3>Árbol (Visual):</h3>
+    <div id="treeDisplay"><div id="treeContainer"></div></div>
+
+    <h3>Recorrido InOrden (Ordenado):</h3>
+    <div id="inorderList">Vacío</div>
+  </div>
+
+  <script>
+    class Node { constructor(value){ this.value=value; this.left=null; this.right=null } }
+
+    class BinaryTree {
+      constructor(){ this.root=null }
+
+      contains(value){ return this._contains(this.root,value) }
+      _contains(node,value){ if(!node) return false; if(node.value===value) return true; return value < node.value ? this._contains(node.left,value) : this._contains(node.right,value) }
+
+      insert(value){
+        if(this.contains(value)) return false;
+        const newNode = new Node(value);
+        if(!this.root){ this.root=newNode; return true }
+        return this._insertNode(this.root,newNode);
+      }
+
+      _insertNode(node,newNode){
+        if(newNode.value < node.value){
+          if(!node.left) node.left=newNode;
+          else this._insertNode(node.left,newNode);
+        } else {
+          if(!node.right) node.right=newNode;
+          else this._insertNode(node.right,newNode);
+        }
+        return true;
+      }
+    }
+
+    const tree = new BinaryTree();
+
+    document.getElementById("btnInsert").addEventListener("click", insertValue);
+    document.getElementById("valor").addEventListener("keydown", e=>{ if(e.key==="Enter") insertValue() });
+    document.getElementById("btnClear").addEventListener("click", ()=>{ tree.root=null; renderTree(); });
+
+    function insertValue(){
+      const el = document.getElementById("valor");
+      const raw = el.value.trim();
+      if(raw===''){ alert("Ingresa un número válido"); return }
+
+      const num = Number(raw);
+      if(Number.isNaN(num)){ alert("Valor no numérico"); return }
+
+      const ok = tree.insert(num);
+      if(!ok){ alert("El número ya existe en el árbol"); el.value=''; return }
+
+      el.value='';
+      renderTree();
+    }
+
+    function renderTree(){
+      const container = document.getElementById("treeContainer");
+      const inorderBox = document.getElementById("inorderList");
+      container.innerHTML='';
+
+      if(!tree.root){
+        inorderBox.textContent='Vacío';
+        container.innerHTML='<div style="padding:12px;color:#666">Árbol vacío</div>';
+        return;
+      }
+
+      const rootEl = buildNode(tree.root);
+      container.appendChild(rootEl);
+
+      const ordered=[]; getInOrder(tree.root,ordered);
+      inorderBox.textContent = ordered.join("  →  ");
+    }
+
+    function getInOrder(node,list){ if(!node) return; getInOrder(node.left,list); list.push(node.value); getInOrder(node.right,list) }
+
+    function buildNode(node){
+      const wrap = document.createElement('div'); wrap.className='node-wrap';
+
+      const nodeBox = document.createElement('div');
+      nodeBox.className='node'; nodeBox.textContent=node.value;
+      wrap.appendChild(nodeBox);
+
+      if(node.left || node.right){
+        const line = document.createElement('div'); line.className='connector'; wrap.appendChild(line);
+
+        const childrenRow = document.createElement('div'); childrenRow.className='children';
+
+        const leftWrap = document.createElement('div'); leftWrap.className='child';
+        const rightWrap = document.createElement('div'); rightWrap.className='child';
+
+        const branchL = document.createElement('div'); branchL.className='connector-branch left'; wrap.appendChild(branchL);
+        const branchR = document.createElement('div'); branchR.className='connector-branch right'; wrap.appendChild(branchR);
+
+        if(node.left) leftWrap.appendChild(buildNode(node.left));
+        if(node.right) rightWrap.appendChild(buildNode(node.right));
+
+        childrenRow.appendChild(leftWrap);
+        childrenRow.appendChild(rightWrap);
+        wrap.appendChild(childrenRow);
+      }
+
+      return wrap;
+    }
+
+    renderTree();
+  </script>
+</body>
+</html>

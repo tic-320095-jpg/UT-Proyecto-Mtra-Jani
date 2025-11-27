@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Simulación de Colas</title>
+<style>
+  :root{
+    --bg:#eef2f7; --card:#fff; --primary:#4a6cf7;
+  }
+  body{
+    background:var(--bg); margin:0; padding:25px;
+    font-family:Arial, sans-serif;
+  }
+  .container{
+    max-width:850px; margin:auto; background:var(--card);
+    padding:25px; border-radius:16px;
+    box-shadow:0 4px 18px rgba(0,0,0,0.12);
+  }
+  h1{text-align:center; margin-bottom:20px}
+  .controls{
+    display:flex; gap:10px; justify-content:center; flex-wrap:wrap;
+  }
+  input{
+    padding:10px; width:200px; border-radius:8px;
+    border:1px solid #aaa;
+  }
+  button{
+    padding:10px 18px; border:none; background:var(--primary);
+    color:#fff; border-radius:8px; cursor:pointer; font-weight:bold;
+  }
+  button:hover{filter:brightness(.9)}
+
+  /* Cola Visual */
+  #queueView{
+    margin-top:25px; display:flex; gap:18px; justify-content:center;
+    flex-wrap:wrap;
+  }
+  .item{
+    padding:14px 18px;
+    background:#4a6cf7;
+    color:#fff;
+    border-radius:10px;
+    font-weight:bold;
+    min-width:60px;
+    text-align:center;
+    border:2px solid #4a6cf7;
+    background:#4a6cf7;
+    animation:pop .3s ease;
+  }
+  @keyframes pop{from{transform:scale(.4);opacity:0} to{transform:scale(1);opacity:1}}
+
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Colas (Queue) - Estructura de Datos</h1>
+
+  <div class="controls">
+    <input type="text" id="valor" placeholder="Valor a encolar" />
+    <button onclick="enqueue()">Encolar</button>
+    <button onclick="dequeue()">Desencolar</button>
+    <button onclick="clearQueue()">Limpiar</button>
+  </div>
+
+  <h3 style="text-align:center; margin-top:20px">Visualización de la Cola:</h3>
+  <div id="queueView"></div>
+</div>
+
+<script>
+  const queue = [null, null, null, null, null];
+
+  function render(){
+    const div = document.getElementById('queueView');
+    div.innerHTML = '';
+    queue.forEach(v=>{
+      const e = document.createElement('div');
+      e.className = 'item';
+      e.textContent = v === null ? '' : v;
+      if(v === null){
+        e.style.background = '#ffffff';
+        e.style.color = '#4a6cf7';
+        e.style.border = '2px dashed #4a6cf7';
+      }
+      div.appendChild(e);
+    });
+  }
+
+  function enqueue(){
+    const v = document.getElementById('valor').value.trim();
+    if(v===''){ alert('Ingresa un valor'); return }
+
+    const idx = queue.indexOf(null);
+    if(idx === -1){ alert('La cola está llena (5 espacios)'); return }
+
+    queue[idx] = v;
+    document.getElementById('valor').value='';
+    render();
+  }
+
+  function dequeue(){
+    const idx = queue.findIndex(v => v !== null);
+    if(idx === -1){ alert('La cola está vacía'); return }
+
+    queue[idx] = null;
+    render();
+  }
+
+  function clearQueue(){
+    for(let i=0;i<queue.length;i++) queue[i] = null;
+    render();
+  }
+
+  render();
+  
+
+  function dequeue(){
+    if(queue.length===0){ alert('La cola está vacía'); return }
+    queue.shift();
+    render();
+  }
+
+  function clearQueue(){ queue.length = 0; render(); }
+
+  render();
+</script>
+</body>
+</html>

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>HUB Principal</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
+
+  body {
+    background: linear-gradient(135deg, #3a0ca3, #7209b7, #4361ee);
+    color:white;
+    font-family:'Poppins', sans-serif;
+    text-align:center;
+    padding:40px;
+  }
+  h1 { 
+    font-size:48px; 
+    margin-bottom:20px; 
+    text-shadow:0 0 15px #000;
+    letter-spacing:2px;
+  }
+  p{
+    font-size:20px;
+    opacity:.85;
+  }
+
+  .container {
+    display:flex;
+    justify-content:center;
+    gap:40px;
+    flex-wrap:wrap;
+    margin-top:40px;
+  }
+
+  .card {
+    width:260px;
+    height:220px;
+    background:rgba(255, 255, 255, 0.15);
+    border:2px solid rgba(255,255,255,0.15);
+    border-radius:25px;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    cursor:pointer;
+    transition:0.4s;
+    backdrop-filter:blur(8px);
+    box-shadow:0 8px 20px rgba(0,0,0,0.4);
+  }
+
+  .card:hover {
+    transform:translateY(-10px) scale(1.05);
+    background:rgba(255,255,255,0.18);
+    border-color:#ffeb3b;
+    box-shadow:0 12px 25px rgba(0,0,0,0.55);
+  }
+
+  a {
+    color:white;
+    text-decoration:none;
+    font-size:26px;
+    font-weight:700;
+    letter-spacing:1px;
+  }
+</style>
+</head>
+
+<body>
+<h1>HUB Principal de Programas</h1>
+
+
+<div class="container">
+  <a href="Arboles.html">
+    <div class="card">ÁRBOLES</div>
+  </a>
+
+  <a href="Pilas.html">
+    <div class="card">PILAS</div>
+  </a>
+
+  <a href="cola.html">
+    <div class="card">COLAS</div>
+  </a>
+</div>
+
+</body>
+</html>
